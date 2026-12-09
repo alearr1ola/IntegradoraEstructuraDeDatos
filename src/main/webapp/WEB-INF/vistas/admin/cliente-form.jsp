@@ -25,25 +25,35 @@
     <c:if test="${esEdicion}"><input type="hidden" name="id" value="${fn:escapeXml(cliente.id)}"></c:if>
     <div class="formulario-2">
         <label class="campo campo-completo">Nombre completo <span class="obligatorio">*</span>
-            <input name="nombreCompleto" value="${fn:escapeXml(cliente.nombreCompleto)}" required maxlength="100"
+            <input name="nombreCompleto" value="${fn:escapeXml(cliente.nombreCompleto)}" required minlength="5" maxlength="100"
+                   data-filtro="nombre" pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+( [A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)+"
+                   title="Solo letras; nombre y al menos un apellido (por ejemplo: Juan Pérez)"
                    placeholder="Nombre(s) y apellidos" autocomplete="off">
+            <span class="ayuda">Solo letras. Nombre y al menos un apellido.</span>
         </label>
         <label class="campo campo-completo">Dirección <span class="obligatorio">*</span>
-            <input name="direccion" value="${fn:escapeXml(cliente.direccion)}" required maxlength="200"
+            <input name="direccion" value="${fn:escapeXml(cliente.direccion)}" required minlength="10" maxlength="200"
+                   data-filtro="direccion" title="Calle, número y colonia (mínimo 10 caracteres)"
                    placeholder="Calle, número, colonia y municipio" autocomplete="off">
+            <span class="ayuda">Letras, números, espacios y . , # - / °</span>
         </label>
         <label class="campo">Código postal <span class="obligatorio">*</span>
-            <input name="codigoPostal" value="${fn:escapeXml(cliente.codigoPostal)}" required maxlength="5"
-                   inputmode="numeric" pattern="[0-9]{5}" placeholder="Ej. 62000" autocomplete="off">
+            <input name="codigoPostal" value="${fn:escapeXml(cliente.codigoPostal)}" required minlength="5" maxlength="5"
+                   data-filtro="digitos" inputmode="numeric" pattern="(0[1-9]|[1-9][0-9])[0-9]{3}"
+                   title="5 dígitos, por ejemplo 62000" placeholder="Ej. 62000" autocomplete="off">
             <span class="ayuda">5 dígitos.</span>
         </label>
         <label class="campo">Teléfono celular <span class="obligatorio">*</span>
-            <input name="telefonoCelular" value="${fn:escapeXml(cliente.telefonoCelular)}" required maxlength="20"
-                   inputmode="tel" placeholder="10 dígitos" autocomplete="off">
+            <input name="telefonoCelular" value="${fn:escapeXml(fn:replace(cliente.telefonoCelular, ' ', ''))}" required
+                   minlength="10" maxlength="10" data-filtro="digitos" inputmode="tel" pattern="[1-9][0-9]{9}"
+                   title="10 dígitos, sin espacios y sin empezar con 0" placeholder="10 dígitos" autocomplete="off">
+            <span class="ayuda">10 dígitos, solo números.</span>
         </label>
         <label class="campo">Número de contacto para emergencias <span class="obligatorio">*</span>
-            <input name="telefonoEmergencia" value="${fn:escapeXml(cliente.telefonoEmergencia)}" required maxlength="20"
-                   inputmode="tel" placeholder="10 dígitos" autocomplete="off">
+            <input name="telefonoEmergencia" value="${fn:escapeXml(fn:replace(cliente.telefonoEmergencia, ' ', ''))}" required
+                   minlength="10" maxlength="10" data-filtro="digitos" inputmode="tel" pattern="[1-9][0-9]{9}"
+                   data-distinto-de="telefonoCelular"
+                   title="10 dígitos, sin espacios y sin empezar con 0" placeholder="10 dígitos" autocomplete="off">
             <span class="ayuda">Teléfono secundario para localizar al cliente (distinto a su celular).</span>
         </label>
     </div>

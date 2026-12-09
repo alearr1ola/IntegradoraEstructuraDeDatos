@@ -28,7 +28,8 @@
         <legend>1. Datos de llegada</legend>
         <div class="formulario-2">
             <label class="campo">Kilometraje actual (odómetro) <span class="obligatorio">*</span>
-                <input type="number" name="kilometraje" value="${fn:escapeXml(param.kilometraje)}" required min="0" max="2000000" step="1" placeholder="Ej. 52340">
+                <input type="number" name="kilometraje" value="${fn:escapeXml(param.kilometraje)}" required min="0" max="2000000" step="1"
+                       data-minimo="${empty ultima ? 0 : ultima.hojaIngreso.kilometraje}" placeholder="Ej. 52340">
                 <c:if test="${not empty ultima}">
                     <span class="ayuda">Visita anterior (${ultima.folio}, ${ultima.hojaIngreso.fechaIngreso}): ${ultima.hojaIngreso.kilometrajeTexto}</span>
                 </c:if>
@@ -50,7 +51,7 @@
     <fieldset>
         <legend>2. Falla o servicio que solicita el cliente</legend>
         <label class="campo">Descripción de la falla reportada <span class="obligatorio">*</span>
-            <textarea name="fallaReportada" required maxlength="1000" placeholder="Ej. Ruido al frenar en las llantas delanteras desde hace una semana.">${fn:escapeXml(param.fallaReportada)}</textarea>
+            <textarea name="fallaReportada" required minlength="5" maxlength="1000" data-filtro="texto" placeholder="Ej. Ruido al frenar en las llantas delanteras desde hace una semana.">${fn:escapeXml(param.fallaReportada)}</textarea>
         </label>
     </fieldset>
 
@@ -63,7 +64,7 @@
                         <span>${sistema}</span>
                         <span class="segmentado" role="radiogroup" aria-label="${sistema}">
                             <label>
-                                <input type="radio" name="sistema_${posSistema.index}" value="si" ${hoja.sistemasFuncionan[posSistema.index] ? 'checked' : ''}>
+                                <input type="radio" name="sistema_${posSistema.index}" value="si" required ${hoja.sistemasFuncionan[posSistema.index] ? 'checked' : ''}>
                                 <span>Funciona</span>
                             </label>
                             <label>
@@ -142,7 +143,7 @@
 
                 <h4>Observaciones</h4>
                 <label class="campo">Otros golpes o fallas preexistentes, objetos de valor, etc.
-                    <textarea name="observaciones" maxlength="1000" placeholder="Ej. El cliente deja una silla para bebé en el asiento trasero.">${fn:escapeXml(param.observaciones)}</textarea>
+                    <textarea name="observaciones" maxlength="1000" data-filtro="texto" placeholder="Ej. El cliente deja una silla para bebé en el asiento trasero.">${fn:escapeXml(param.observaciones)}</textarea>
                 </label>
             </div>
         </div>

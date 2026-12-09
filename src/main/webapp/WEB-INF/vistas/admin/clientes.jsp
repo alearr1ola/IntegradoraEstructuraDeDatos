@@ -21,7 +21,7 @@
         <span class="chip-estructura">Lista enlazada · Merge Sort (A-Z)</span>
     </div>
     <form class="filtro" method="get" action="${ctx}/admin/clientes" role="search">
-        <input type="search" name="q" value="${fn:escapeXml(q)}" placeholder="Filtrar por nombre, ID o celular" aria-label="Filtrar clientes">
+        <input type="search" name="q" value="${fn:escapeXml(q)}" maxlength="60" data-filtro="busqueda" placeholder="Filtrar por nombre, ID o celular" aria-label="Filtrar clientes">
         <button class="boton" type="submit">Filtrar</button>
         <c:if test="${not empty q}"><a class="boton" href="${ctx}/admin/clientes">Quitar filtro</a></c:if>
     </form>

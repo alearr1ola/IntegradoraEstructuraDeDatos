@@ -150,6 +150,12 @@ p { margin: 0 0 .75rem; }
 .campo textarea { min-height: 96px; resize: vertical; }
 .campo input:focus, .campo select:focus, .campo textarea:focus { outline: 3px solid rgba(231, 111, 43, .25); border-color: var(--naranja); }
 .mayusculas { text-transform: uppercase; }
+/* Mensaje que aparece cuando se escribe un carácter que el campo no acepta (js/validaciones.js) */
+.aviso-campo { display: block; margin-top: .3rem; font-size: .8rem; font-weight: 600; color: var(--error); min-height: 0; }
+.aviso-campo:empty { display: none; }
+.buscador .aviso-campo, .filtro .aviso-campo, .buscador-grande .aviso-campo { display: none; }
+/* Campo que ya se tocó y tiene un valor inválido */
+.campo input:user-invalid, .campo textarea:user-invalid, .campo select:user-invalid { border-color: var(--error); }
 .ayuda { font-weight: 400; color: var(--texto-suave); font-size: .82rem; }
 .obligatorio { color: var(--error); }
 fieldset { border: 1px solid var(--borde); border-radius: var(--radio); padding: 1rem 1.15rem 1.15rem; margin: 0; background: var(--superficie); box-shadow: var(--sombra); min-width: 0; }

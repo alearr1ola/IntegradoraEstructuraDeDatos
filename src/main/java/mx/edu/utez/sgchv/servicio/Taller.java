@@ -10,29 +10,23 @@ import mx.edu.utez.sgchv.modelo.OrdenTrabajo;
 import mx.edu.utez.sgchv.modelo.Usuario;
 import mx.edu.utez.sgchv.modelo.Vehiculo;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
+import mx.edu.utez.sgchv.datos.ClienteDAO;
+import mx.edu.utez.sgchv.datos.OrdenDAO;
+import mx.edu.utez.sgchv.datos.UsuarioDAO;
+import mx.edu.utez.sgchv.datos.VehiculoDAO;
+
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
-// Aquí están TODOS los datos del taller y todo lo que se puede hacer con ellos.
-// Todo es static porque solo hay un taller y todos los servlets usan los mismos datos.
 public class Taller {
+    public static ListaEnlazada<Cliente> clientes = new ListaEnlazada<>();
+    public static ListaEnlazada<OrdenTrabajo> ordenes = new ListaEnlazada<>();
+    public static Cola<OrdenTrabajo> colaPendientes = new Cola<>();
+    public static int contadorClientes = 0;
+    public static int contadorOrdenes = 0;
 
-    // ===================== DATOS =====================
-
-    public static ListaEnlazada<Cliente> clientes = new ListaEnlazada<>();     // LISTA: todos los clientes (en orden de ID)
-    public static ListaEnlazada<OrdenTrabajo> ordenes = new ListaEnlazada<>(); // LISTA: todas las órdenes (en orden de folio)
-    public static Cola<OrdenTrabajo> colaPendientes = new Cola<>();            // COLA: órdenes que esperan a un mecánico
-    public static int contadorClientes = 0; // para generar CLI-0001, CLI-0002, ...
-    public static int contadorOrdenes = 0;  // para generar OT-0001, OT-0002, ...
-
-    // ARREGLO con los usuarios del sistema (en un sistema real las contraseñas irían cifradas)
     public static Usuario[] usuarios = {
         new Usuario("recepcion", "recepcion123", "Recepción", "Recepcionista", "ADMIN"),
         new Usuario("gerente", "gerente123", "Gerencia", "Gerente", "ADMIN"),
@@ -40,12 +34,6 @@ public class Taller {
         new Usuario("mecanico2", "mecanico123", "Mecánico 2", "Mecánico", "MECANICO")
     };
 
-    // Archivo donde se guardan los datos: C:\Users\<tu usuario>\sgchv-datos\sgchv.dat
-    private static File archivo = new File(System.getProperty("user.home"), "sgchv-datos/sgchv.dat");
-
-    // ===================== USUARIOS =====================
-
-    // Busca el usuario en el arreglo (búsqueda lineal); regresa null si el usuario o la contraseña no coinciden
     public static Usuario autenticar(String usuario, String contrasena) {
         for (int i = 0; i < usuarios.length; i++) {
             if (usuarios[i].getUsuario().equals(usuario) && usuarios[i].getContrasena().equals(contrasena)) {
@@ -55,61 +43,48 @@ public class Taller {
         return null;
     }
 
-    // ===================== CLIENTES =====================
-
-    // Registra un cliente nuevo con el siguiente ID
-    public static Cliente registrarCliente(String nombre, String direccion, String codigoPostal,
+    public static synchronized Cliente registrarCliente(String nombre, String direccion, String codigoPostal,
                                            String celular, String emergencia, String fecha) {
-        contadorClientes++;
-        String id = "CLI-" + String.format("%04d", contadorClientes); // %04d = número con 4 dígitos: CLI-0005
+        String id = "CLI-" + String.format("%04d", contadorClientes + 1);
         Cliente cliente = new Cliente(id, nombre, direccion, codigoPostal, formatoTelefono(celular),
                 formatoTelefono(emergencia), fecha);
-        clientes.agregar(cliente); // se agrega al final, por eso la lista queda ordenada por ID
-        guardar();
+        try {
+            ClienteDAO.insertar(cliente);
+        } catch (SQLException e) {
+            throw errorBaseDeDatos(e);
+        }
+        contadorClientes++;
+        clientes.agregar(cliente);
         return cliente;
     }
 
-    // Cambia los datos de contacto de un cliente (el ID no cambia)
-    public static void actualizarCliente(Cliente cliente, String nombre, String direccion, String codigoPostal,
+    public static synchronized void actualizarCliente(Cliente cliente, String nombre, String direccion, String codigoPostal,
                                          String celular, String emergencia) {
+        String celularConFormato = formatoTelefono(celular);
+        String emergenciaConFormato = formatoTelefono(emergencia);
+        try {
+            ClienteDAO.actualizar(cliente.getId(), nombre, direccion, codigoPostal, celularConFormato,
+                    emergenciaConFormato);
+        } catch (SQLException e) {
+            throw errorBaseDeDatos(e);
+        }
         cliente.setNombreCompleto(nombre);
         cliente.setDireccion(direccion);
         cliente.setCodigoPostal(codigoPostal);
-        cliente.setTelefonoCelular(formatoTelefono(celular));
-        cliente.setTelefonoEmergencia(formatoTelefono(emergencia));
-        guardar();
+        cliente.setTelefonoCelular(celularConFormato);
+        cliente.setTelefonoEmergencia(emergenciaConFormato);
     }
 
-    // Revisa los datos del cliente; regresa el mensaje de error, o null si todo está bien
-    public static String validarCliente(String nombre, String celular, String emergencia) {
-        if (!nombre.contains(" ")) {
-            return "Escribe el nombre completo (nombre y apellidos).";
-        }
-        if (soloNumeros(celular).length() != 10) {
-            return "El teléfono celular debe tener 10 dígitos.";
-        }
-        if (soloNumeros(emergencia).length() != 10) {
-            return "El número de contacto para emergencias debe tener 10 dígitos.";
-        }
-        if (soloNumeros(emergencia).equals(soloNumeros(celular))) {
-            return "El número de emergencias debe ser distinto al celular del cliente.";
-        }
-        return null;
-    }
-
-    // Busca un cliente por su ID con BÚSQUEDA BINARIA (acepta "CLI-0007", "cli-7" o "7")
     public static Cliente buscarClientePorId(String texto) {
         String id = formatoId(texto);
-        Cliente[] arreglo = aArreglo(clientes); // el arreglo ya está ordenado por ID
+        Cliente[] arreglo = aArreglo(clientes);
         return Algoritmos.busquedaBinaria(arreglo, id);
     }
 
-    // Clientes que coinciden con el filtro (nombre, ID o celular), ordenados de la A a la Z con MERGE SORT
     public static Cliente[] listarClientes(String filtro) {
         String buscado = Algoritmos.quitarAcentos(filtro.trim());
         ListaEnlazada<Cliente> encontrados = new ListaEnlazada<>();
 
-        // Se recorre la lista de clientes nodo por nodo (búsqueda lineal)
         Nodo<Cliente> aux = clientes.getCabeza();
         while (aux != null) {
             Cliente cliente = aux.getDato();
@@ -123,24 +98,22 @@ public class Taller {
         }
 
         Cliente[] arreglo = aArreglo(encontrados);
-        Algoritmos.mergeSort(arreglo); // ORDENAMIENTO: de la A a la Z por nombre
+        Algoritmos.mergeSort(arreglo);
         return arreglo;
     }
 
-    // Convierte lo que escribió el usuario en un ID: "7", "cli-7" o "CLI-0007" -> "CLI-0007"
     public static String formatoId(String texto) {
         if (texto == null) {
-            return ""; // no llegó nada
+            return "";
         }
         String numero = texto.toUpperCase().replace("CLI", "").replace("-", "").replace(" ", "");
         try {
             return "CLI-" + String.format("%04d", Integer.parseInt(numero));
         } catch (NumberFormatException e) {
-            return ""; // no era un número
+            return "";
         }
     }
 
-    // Pasa una lista de clientes a un arreglo de clientes (para ordenarlo o buscar en él)
     public static Cliente[] aArreglo(ListaEnlazada<Cliente> lista) {
         Cliente[] arreglo = new Cliente[lista.tamanio()];
         Nodo<Cliente> aux = lista.getCabeza();
@@ -153,44 +126,40 @@ public class Taller {
         return arreglo;
     }
 
-    // ===================== VEHÍCULOS =====================
-
-    // Agrega un vehículo al garaje virtual (lista) de su dueño
-    public static Vehiculo registrarVehiculo(Cliente dueno, String marca, String modelo, int anio,
+    public static synchronized Vehiculo registrarVehiculo(Cliente dueno, String marca, String modelo, int anio,
                                              String transmision, String vin, String placas,
                                              String color, String tipoMotor) {
+        if (buscarVehiculoPorPlacas(placas) != null || buscarVehiculoPorVin(vin) != null) {
+            return null;
+        }
         Vehiculo vehiculo = new Vehiculo(placas, vin, marca, modelo, anio, transmision, color, tipoMotor,
                 dueno.getId());
+        try {
+            VehiculoDAO.insertar(vehiculo);
+        } catch (SQLException e) {
+            throw errorBaseDeDatos(e);
+        }
         dueno.getVehiculos().agregar(vehiculo);
-        guardar();
         return vehiculo;
     }
 
-    // Busca un vehículo por placas: recorre la lista de clientes y, dentro de cada uno, su lista de vehículos
     public static Vehiculo buscarVehiculoPorPlacas(String placas) {
-        String buscadas = limpiarPlacas(placas);
-        Nodo<Cliente> auxCliente = clientes.getCabeza();
-        while (auxCliente != null) {
-            Nodo<Vehiculo> auxVehiculo = auxCliente.getDato().getVehiculos().getCabeza();
-            while (auxVehiculo != null) {
-                if (limpiarPlacas(auxVehiculo.getDato().getPlacas()).equals(buscadas)) {
-                    return auxVehiculo.getDato();
-                }
-                auxVehiculo = auxVehiculo.getSiguiente();
-            }
-            auxCliente = auxCliente.getSiguiente();
-        }
-        return null;
+        return buscarVehiculo(limpiarPlacas(placas), true);
     }
 
-    // Busca un vehículo por su número de serie (VIN), igual que por placas
     public static Vehiculo buscarVehiculoPorVin(String vin) {
+        return buscarVehiculo(vin, false);
+    }
+
+    private static Vehiculo buscarVehiculo(String buscado, boolean porPlacas) {
         Nodo<Cliente> auxCliente = clientes.getCabeza();
         while (auxCliente != null) {
             Nodo<Vehiculo> auxVehiculo = auxCliente.getDato().getVehiculos().getCabeza();
             while (auxVehiculo != null) {
-                if (auxVehiculo.getDato().getVin().equals(vin)) {
-                    return auxVehiculo.getDato();
+                Vehiculo vehiculo = auxVehiculo.getDato();
+                String valor = porPlacas ? limpiarPlacas(vehiculo.getPlacas()) : vehiculo.getVin();
+                if (valor.equals(buscado)) {
+                    return vehiculo;
                 }
                 auxVehiculo = auxVehiculo.getSiguiente();
             }
@@ -199,7 +168,6 @@ public class Taller {
         return null;
     }
 
-    // Cuenta todos los vehículos del taller
     public static int contarVehiculos() {
         int total = 0;
         Nodo<Cliente> aux = clientes.getCabeza();
@@ -210,30 +178,31 @@ public class Taller {
         return total;
     }
 
-    // Placas en mayúsculas y sin guiones ni espacios, para compararlas: "prm 123-a" -> "PRM123A"
     public static String limpiarPlacas(String placas) {
         if (placas == null) {
-            return ""; // no llegó nada
+            return "";
         }
         return placas.toUpperCase().replace("-", "").replace(" ", "");
     }
 
-    // ===================== CHECK-IN Y ÓRDENES =====================
-
-    // Registra la llegada del vehículo: crea la orden y la guarda en TRES estructuras (pila, cola y lista)
-    public static OrdenTrabajo registrarIngreso(Vehiculo vehiculo, String falla, HojaIngreso hoja) {
-        contadorOrdenes++;
-        String folio = "OT-" + String.format("%04d", contadorOrdenes);
+    public static synchronized OrdenTrabajo registrarIngreso(Vehiculo vehiculo, String falla, HojaIngreso hoja) {
+        if (vehiculo.isEnTaller()) {
+            return null;
+        }
+        String folio = "OT-" + String.format("%04d", contadorOrdenes + 1);
         OrdenTrabajo orden = new OrdenTrabajo(folio, vehiculo, falla, hoja);
-
-        vehiculo.getHistorial().apilar(orden); // PILA: la visita nueva queda hasta arriba del historial
-        colaPendientes.encolar(orden);         // COLA: la orden se forma al final de la fila
-        ordenes.agregar(orden);                // LISTA: registro de todas las órdenes
-        guardar();
+        try {
+            OrdenDAO.insertar(orden);
+        } catch (SQLException e) {
+            throw errorBaseDeDatos(e);
+        }
+        contadorOrdenes++;
+        vehiculo.getHistorial().apilar(orden);
+        colaPendientes.encolar(orden);
+        ordenes.agregar(orden);
         return orden;
     }
 
-    // Busca una orden por folio recorriendo la lista (búsqueda lineal); acepta "OT-0007", "ot-7" o "7"
     public static OrdenTrabajo buscarOrdenPorFolio(String texto) {
         String folio = formatoFolio(texto);
         Nodo<OrdenTrabajo> aux = ordenes.getCabeza();
@@ -246,20 +215,18 @@ public class Taller {
         return null;
     }
 
-    // Convierte lo que escribió el usuario en un folio: "7", "ot-7" o "OT-0007" -> "OT-0007"
     public static String formatoFolio(String texto) {
         if (texto == null) {
-            return ""; // no llegó nada
+            return "";
         }
         String numero = texto.toUpperCase().replace("OT", "").replace("-", "").replace(" ", "");
         try {
             return "OT-" + String.format("%04d", Integer.parseInt(numero));
         } catch (NumberFormatException e) {
-            return ""; // no era un número
+            return "";
         }
     }
 
-    // Lugar de una orden en la cola (1 = la siguiente en salir; -1 si no está en la cola)
     public static int posicionEnCola(OrdenTrabajo orden) {
         int posicion = 1;
         Nodo<OrdenTrabajo> aux = colaPendientes.getFrente();
@@ -273,23 +240,34 @@ public class Taller {
         return -1;
     }
 
-    // ===================== MECÁNICO =====================
-
-    // El mecánico toma la orden del frente de la cola (la del auto que llegó primero)
-    public static OrdenTrabajo tomarSiguienteOrden(Usuario mecanico, String fecha) {
-        OrdenTrabajo orden = colaPendientes.desencolar(); // COLA: sale el primero de la fila
+    public static synchronized OrdenTrabajo tomarSiguienteOrden(Usuario mecanico, String fecha) {
+        OrdenTrabajo orden = colaPendientes.verFrente();
+        if (orden == null) {
+            return null;
+        }
+        try {
+            OrdenDAO.iniciar(orden.getFolio(), mecanico.getUsuario(), mecanico.getNombre(), fecha);
+        } catch (SQLException e) {
+            throw errorBaseDeDatos(e);
+        }
+        colaPendientes.desencolar();
         orden.iniciar(mecanico.getUsuario(), mecanico.getNombre(), fecha);
-        guardar();
         return orden;
     }
 
-    // El mecánico termina su orden; como la orden ya está en la PILA del vehículo, queda en su historial
-    public static void terminarOrden(OrdenTrabajo orden, String trabajoRealizado, String fecha) {
+    public static synchronized boolean terminarOrden(OrdenTrabajo orden, String trabajoRealizado, String fecha) {
+        if (!orden.isEnProceso()) {
+            return false;
+        }
+        try {
+            OrdenDAO.terminar(orden.getFolio(), trabajoRealizado, fecha);
+        } catch (SQLException e) {
+            throw errorBaseDeDatos(e);
+        }
         orden.terminar(trabajoRealizado, fecha);
-        guardar();
+        return true;
     }
 
-    // Orden que está atendiendo el mecánico (null si no tiene ninguna)
     public static OrdenTrabajo ordenEnProcesoDe(String usuarioMecanico) {
         Nodo<OrdenTrabajo> aux = ordenes.getCabeza();
         while (aux != null) {
@@ -302,9 +280,6 @@ public class Taller {
         return null;
     }
 
-    // ===================== CONSULTAS PARA LAS PANTALLAS =====================
-
-    // Órdenes que algún mecánico está atendiendo
     public static Object[] ordenesEnProceso() {
         ListaEnlazada<OrdenTrabajo> enProceso = new ListaEnlazada<>();
         Nodo<OrdenTrabajo> aux = ordenes.getCabeza();
@@ -317,8 +292,6 @@ public class Taller {
         return enProceso.aArreglo();
     }
 
-    // Órdenes terminadas de la más reciente a la más antigua (si usuarioMecanico es null, las de todos).
-    // Se usa una PILA auxiliar: al apilarlas, la última queda hasta arriba.
     public static Object[] ordenesTerminadas(String usuarioMecanico) {
         Pila<OrdenTrabajo> pila = new Pila<>();
         Nodo<OrdenTrabajo> aux = ordenes.getCabeza();
@@ -330,10 +303,9 @@ public class Taller {
             }
             aux = aux.getSiguiente();
         }
-        return pila.aArreglo(); // del tope al fondo
+        return pila.aArreglo();
     }
 
-    // Últimos ingresos: se apilan todas las órdenes y se desapilan las primeras (las más recientes)
     public static Object[] ultimasOrdenes(int cantidad) {
         Pila<OrdenTrabajo> pila = new Pila<>();
         Nodo<OrdenTrabajo> aux = ordenes.getCabeza();
@@ -351,11 +323,10 @@ public class Taller {
         return resultado;
     }
 
-    // Visitas anteriores a una orden: las que están DEBAJO de ella en la pila del historial
     public static Object[] historialAnterior(OrdenTrabajo orden) {
         ListaEnlazada<OrdenTrabajo> anteriores = new ListaEnlazada<>();
         Nodo<OrdenTrabajo> aux = orden.getVehiculo().getHistorial().getTope();
-        boolean yaPaso = false; // se vuelve true cuando ya pasamos por la orden actual
+        boolean yaPaso = false;
         while (aux != null) {
             if (yaPaso) {
                 anteriores.agregar(aux.getDato());
@@ -368,9 +339,6 @@ public class Taller {
         return anteriores.aArreglo();
     }
 
-    // ===================== AYUDANTES =====================
-
-    // Deja solo los números de un teléfono: "777-123 4567" -> "7771234567"
     public static String soloNumeros(String texto) {
         String numeros = "";
         for (int i = 0; i < texto.length(); i++) {
@@ -382,56 +350,62 @@ public class Taller {
         return numeros;
     }
 
-    // Deja un teléfono de 10 dígitos con el formato "777 123 4567"
     public static String formatoTelefono(String texto) {
         String n = soloNumeros(texto);
         return n.substring(0, 3) + " " + n.substring(3, 6) + " " + n.substring(6);
     }
 
-    // Fecha de hoy, por ejemplo "20/11/2026"
     public static String fechaDeHoy() {
         return LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
     }
 
-    // Fecha y hora de este momento, por ejemplo "20/11/2026 14:35"
     public static String fechaYHora() {
         return LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"));
     }
 
-    // ===================== ARCHIVO =====================
-
-    // Guarda las estructuras en el archivo (se llama después de cada cambio)
-    public static void guardar() {
-        archivo.getParentFile().mkdirs(); // crea la carpeta si no existe
-        // try con recursos: el archivo se cierra solo al terminar
-        try (ObjectOutputStream salida = new ObjectOutputStream(new FileOutputStream(archivo))) {
-            salida.writeObject(clientes);
-            salida.writeObject(ordenes);
-            salida.writeObject(colaPendientes);
-            salida.writeInt(contadorClientes);
-            salida.writeInt(contadorOrdenes);
-        } catch (IOException e) {
-            System.out.println("No se pudieron guardar los datos: " + e.getMessage());
-        }
+    private static RuntimeException errorBaseDeDatos(SQLException e) {
+        return new RuntimeException("No se pudo guardar en la base de datos: " + e.getMessage(), e);
     }
 
-    // Lee las estructuras del archivo, en el mismo orden en que se guardaron.
-    // Regresa false si el archivo no existe o no se pudo leer.
-    @SuppressWarnings("unchecked")
-    public static boolean cargar() {
-        if (!archivo.exists()) {
+    public static synchronized boolean cargar() throws SQLException {
+        Usuario[] deLaBase = UsuarioDAO.listar();
+        if (deLaBase.length == 0) {
+            for (int i = 0; i < usuarios.length; i++) {
+                UsuarioDAO.insertar(usuarios[i]);
+            }
+        } else {
+            usuarios = deLaBase;
+        }
+
+        clientes = ClienteDAO.listar();
+        ordenes = new ListaEnlazada<>();
+        colaPendientes = new Cola<>();
+        contadorClientes = 0;
+        contadorOrdenes = 0;
+        if (clientes.estaVacia()) {
             return false;
         }
-        try (ObjectInputStream entrada = new ObjectInputStream(new FileInputStream(archivo))) {
-            clientes = (ListaEnlazada<Cliente>) entrada.readObject();
-            ordenes = (ListaEnlazada<OrdenTrabajo>) entrada.readObject();
-            colaPendientes = (Cola<OrdenTrabajo>) entrada.readObject();
-            contadorClientes = entrada.readInt();
-            contadorOrdenes = entrada.readInt();
-            return true;
-        } catch (Exception e) {
-            System.out.println("No se pudo leer el archivo de datos: " + e.getMessage());
-            return false;
+        Cliente[] arreglo = aArreglo(clientes);
+        contadorClientes = Integer.parseInt(arreglo[arreglo.length - 1].getId().substring(4));
+
+        Nodo<Vehiculo> auxVehiculo = VehiculoDAO.listar().getCabeza();
+        while (auxVehiculo != null) {
+            Vehiculo vehiculo = auxVehiculo.getDato();
+            buscarClientePorId(vehiculo.getIdCliente()).getVehiculos().agregar(vehiculo);
+            auxVehiculo = auxVehiculo.getSiguiente();
         }
+
+        Nodo<OrdenTrabajo> auxOrden = OrdenDAO.listar().getCabeza();
+        while (auxOrden != null) {
+            OrdenTrabajo orden = auxOrden.getDato();
+            ordenes.agregar(orden);
+            orden.getVehiculo().getHistorial().apilar(orden);
+            if (orden.isPendiente()) {
+                colaPendientes.encolar(orden);
+            }
+            contadorOrdenes = Integer.parseInt(orden.getFolio().substring(3));
+            auxOrden = auxOrden.getSiguiente();
+        }
+        return true;
     }
 }

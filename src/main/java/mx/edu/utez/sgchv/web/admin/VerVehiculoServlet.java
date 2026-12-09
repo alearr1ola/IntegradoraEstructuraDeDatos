@@ -10,10 +10,8 @@ import mx.edu.utez.sgchv.servicio.Taller;
 
 import java.io.IOException;
 
-// Expediente del vehículo: datos técnicos, dueño e historial de servicios
 @WebServlet("/admin/vehiculos/ver")
 public class VerVehiculoServlet extends HttpServlet {
-
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
@@ -24,7 +22,7 @@ public class VerVehiculoServlet extends HttpServlet {
         }
         request.setAttribute("vehiculo", vehiculo);
         request.setAttribute("dueno", Taller.buscarClientePorId(vehiculo.getIdCliente()));
-        request.setAttribute("historial", vehiculo.getHistorial().aArreglo()); // PILA: del tope al fondo
+        request.setAttribute("historial", vehiculo.getHistorial().aArreglo());
         request.getRequestDispatcher("/WEB-INF/vistas/admin/vehiculo-detalle.jsp").forward(request, response);
     }
 }

@@ -9,16 +9,14 @@ import mx.edu.utez.sgchv.servicio.Taller;
 
 import java.io.IOException;
 
-// Órdenes de trabajo: en la cola, en proceso y terminadas
 @WebServlet("/admin/ordenes")
 public class OrdenesServlet extends HttpServlet {
-
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         request.setAttribute("cola", Taller.colaPendientes.aArreglo());
         request.setAttribute("enProceso", Taller.ordenesEnProceso());
-        request.setAttribute("terminadas", Taller.ordenesTerminadas(null)); // null = de todos los mecánicos
+        request.setAttribute("terminadas", Taller.ordenesTerminadas(null));
         request.getRequestDispatcher("/WEB-INF/vistas/admin/ordenes.jsp").forward(request, response);
     }
 }

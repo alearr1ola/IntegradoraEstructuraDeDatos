@@ -2,27 +2,22 @@ package mx.edu.utez.sgchv.estructuras;
 
 import java.io.Serializable;
 
-// Lista enlazada simple: los nodos van uno tras otro, desde la cabeza hasta el último.
-// Guarda los clientes, el garaje virtual de cada cliente y todas las órdenes.
 public class ListaEnlazada<T> implements Serializable {
+    private Nodo<T> cabeza;
+    private Nodo<T> ultimo;
+    private int tamanio;
 
-    private Nodo<T> cabeza; // primer nodo
-    private Nodo<T> ultimo; // último nodo
-    private int tamanio;    // cuántos elementos hay
-
-    // Agrega un elemento al final de la lista
     public void agregar(T dato) {
         Nodo<T> nuevo = new Nodo<>(dato);
         if (cabeza == null) {
-            cabeza = nuevo;             // la lista estaba vacía
+            cabeza = nuevo;
         } else {
-            ultimo.setSiguiente(nuevo); // el último de antes apunta al nuevo
+            ultimo.setSiguiente(nuevo);
         }
         ultimo = nuevo;
         tamanio++;
     }
 
-    // Regresa el elemento de una posición (0 es el primero); null si la posición no existe
     public T obtener(int posicion) {
         if (posicion < 0 || posicion >= tamanio) {
             return null;
@@ -34,19 +29,18 @@ public class ListaEnlazada<T> implements Serializable {
         return aux.getDato();
     }
 
-    // Quita un elemento de la lista; regresa true si lo encontró
     public boolean eliminar(T dato) {
         Nodo<T> anterior = null;
         Nodo<T> aux = cabeza;
         while (aux != null) {
             if (aux.getDato().equals(dato)) {
                 if (anterior == null) {
-                    cabeza = aux.getSiguiente();               // era el primero
+                    cabeza = aux.getSiguiente();
                 } else {
-                    anterior.setSiguiente(aux.getSiguiente()); // el anterior se salta este nodo
+                    anterior.setSiguiente(aux.getSiguiente());
                 }
                 if (aux == ultimo) {
-                    ultimo = anterior;                         // era el último
+                    ultimo = anterior;
                 }
                 tamanio--;
                 return true;
@@ -57,7 +51,6 @@ public class ListaEnlazada<T> implements Serializable {
         return false;
     }
 
-    // Indica si el elemento está en la lista (búsqueda lineal)
     public boolean contiene(T dato) {
         Nodo<T> aux = cabeza;
         while (aux != null) {
@@ -77,12 +70,10 @@ public class ListaEnlazada<T> implements Serializable {
         return tamanio == 0;
     }
 
-    // Primer nodo: desde aquí se empieza a recorrer la lista
     public Nodo<T> getCabeza() {
         return cabeza;
     }
 
-    // Copia los elementos a un arreglo (las páginas JSP recorren ese arreglo)
     public Object[] aArreglo() {
         Object[] arreglo = new Object[tamanio];
         Nodo<T> aux = cabeza;

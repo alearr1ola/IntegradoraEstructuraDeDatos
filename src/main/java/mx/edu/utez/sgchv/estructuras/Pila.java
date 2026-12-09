@@ -2,33 +2,27 @@ package mx.edu.utez.sgchv.estructuras;
 
 import java.io.Serializable;
 
-// Pila (LIFO): el último que entra es el primero que sale.
-// Guarda el historial de cada vehículo: hasta arriba (tope) queda la visita más reciente.
 public class Pila<T> implements Serializable {
+    private Nodo<T> tope;
+    private int tamanio;
 
-    private Nodo<T> tope; // el de hasta arriba
-    private int tamanio;  // cuántos elementos hay
-
-    // Pone un elemento hasta arriba
     public void apilar(T dato) {
         Nodo<T> nuevo = new Nodo<>(dato);
-        nuevo.setSiguiente(tope); // el nuevo queda encima del que estaba arriba
+        nuevo.setSiguiente(tope);
         tope = nuevo;
         tamanio++;
     }
 
-    // Quita y regresa el de hasta arriba (null si la pila está vacía)
     public T desapilar() {
         if (tope == null) {
             return null;
         }
         T dato = tope.getDato();
-        tope = tope.getSiguiente(); // el de abajo pasa a ser el tope
+        tope = tope.getSiguiente();
         tamanio--;
         return dato;
     }
 
-    // Regresa el de hasta arriba sin quitarlo (null si la pila está vacía)
     public T verTope() {
         if (tope == null) {
             return null;
@@ -44,12 +38,10 @@ public class Pila<T> implements Serializable {
         return tamanio == 0;
     }
 
-    // Nodo de hasta arriba: desde aquí se recorre la pila sin sacar nada
     public Nodo<T> getTope() {
         return tope;
     }
 
-    // Copia los elementos a un arreglo, del tope al fondo (de lo más reciente a lo más antiguo)
     public Object[] aArreglo() {
         Object[] arreglo = new Object[tamanio];
         Nodo<T> aux = tope;

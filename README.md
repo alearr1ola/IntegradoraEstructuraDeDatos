@@ -37,36 +37,54 @@ de cada visita, la fila de órdenes de trabajo para los mecánicos y el historia
 | `mecanico1` | `mecanico123` | Mecánico |
 | `mecanico2` | `mecanico123` | Mecánico |
 
-Están en el arreglo `usuarios` de la clase `Taller`.
+Están en la tabla `USUARIOS`; al arrancar se cargan en el arreglo `usuarios` de la clase `Taller`.
 
 ## 4. Dónde se guardan los datos
 
-Todo vive en nuestras estructuras (lista, pila y cola) y después de cada cambio se guarda en
-`C:\Users\<tu usuario>\sgchv-datos\sgchv.dat`. Si ese archivo no existe (o es de otra versión), se cargan
-**datos de ejemplo**: 4 clientes, 6 vehículos, 6 servicios terminados, 1 orden en proceso y 3 en la cola.
+En una base de datos **Oracle Autonomous Database** (Oracle Cloud). Mientras el sistema corre, los datos viven
+en nuestras estructuras (lista, pila y cola); cada cambio se guarda primero en la base de datos con su **DAO**.
 
-**Para empezar de cero:** detén Tomcat, borra ese archivo y vuelve a arrancar.
+**Configurar la conexión (una sola vez):**
+
+1. Descomprime el wallet que se descarga de Oracle Cloud (por ejemplo en `C:\Users\<tu usuario>\Desktop\Wallet_GJCCUY3VGOQ7GKOJ`).
+2. Copia `src/main/resources/bd.properties.ejemplo` como `src/main/resources/bd.properties`.
+3. En ese archivo escribe la carpeta del wallet, tu usuario y tu contraseña de la base de datos.
+
+`bd.properties` y el wallet **no se suben a GitHub** (están en `.gitignore`).
+
+Al arrancar, el sistema crea las tablas si no existen (`src/main/resources/sql/esquema.sql`) y, si la base de
+datos está vacía, carga **datos de ejemplo**: 4 clientes, 6 vehículos, 6 servicios terminados, 1 orden en proceso
+y 3 en la cola.
+
+**Para empezar de cero:** detén Tomcat, borra las tablas en Database Actions
+(`DROP TABLE ordenes; DROP TABLE vehiculos; DROP TABLE clientes; DROP TABLE usuarios;`) y vuelve a arrancar.
 
 ## 5. Cómo está organizado el código
 
 ```
 src/main/java/mx/edu/utez/sgchv/
+├── datos/         ← Base de datos: Conexion, EsquemaBD y un DAO por tabla
+│                     (UsuarioDAO, ClienteDAO, VehiculoDAO, OrdenDAO)
 ├── estructuras/   ← NUESTRAS estructuras: Nodo, ListaEnlazada, Pila y Cola
 ├── modelo/        ← Los datos: Cliente, Vehiculo, OrdenTrabajo, HojaIngreso, Usuario y Catalogos
 ├── servicio/
 │   ├── Taller.java          ← TODOS los datos del taller y lo que se puede hacer con ellos
+│   ├── Validaciones.java    ← reglas de cada formulario (el servidor revisa todo antes de guardar)
 │   ├── Algoritmos.java      ← Merge Sort y búsqueda binaria
 │   └── DatosDeEjemplo.java  ← datos ficticios para la primera vez
 └── web/           ← Un servlet por pantalla, el filtro de seguridad y el arranque
 src/main/webapp/
 ├── WEB-INF/vistas/  ← páginas JSP
 ├── css/estilos.css
-└── js/checkin.js    ← diagrama del auto interactivo
+└── js/
+    ├── checkin.js      ← diagrama del auto interactivo
+    └── validaciones.js ← no deja escribir caracteres inválidos en los formularios
 ```
 
 **¿Qué pasa cuando le das clic a un botón?**
 Navegador → **FiltroSeguridad** (¿hay sesión y el perfil es correcto?) → **Servlet** (lee el formulario y revisa
-los datos) → **Taller** (guarda en las estructuras) → **JSP** (arma la página) → navegador.
+los datos) → **Taller** → **DAO** (guarda en la base de datos) → **Taller** (actualiza las estructuras) →
+**JSP** (arma la página) → navegador.
 
 ## 6. Dónde se usa cada estructura y cada algoritmo
 

@@ -7,14 +7,12 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import mx.edu.utez.sgchv.modelo.Usuario;
 import mx.edu.utez.sgchv.servicio.Taller;
+import mx.edu.utez.sgchv.servicio.Validaciones;
 
 import java.io.IOException;
 
-// Inicio de sesión (atiende "/" y "/login")
 @WebServlet(urlPatterns = {"", "/login"})
 public class LoginServlet extends HttpServlet {
-
-    // Muestra el formulario (si ya inició sesión, lo manda a su pantalla)
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
@@ -26,12 +24,23 @@ public class LoginServlet extends HttpServlet {
         mostrarFormulario(request, response, null, "");
     }
 
-    // Revisa el usuario y la contraseña; si son correctos guarda al usuario en la sesión
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        String nombreUsuario = request.getParameter("usuario").trim();
+        String nombreUsuario = Validaciones.limpiar(request.getParameter("usuario"));
         String contrasena = request.getParameter("contrasena");
+        if (contrasena == null) {
+            contrasena = "";
+        }
+
+        if (nombreUsuario.isEmpty() || contrasena.isEmpty()) {
+            mostrarFormulario(request, response, "Escribe tu usuario y tu contraseña.", nombreUsuario);
+            return;
+        }
+        if (!Validaciones.usuarioValido(nombreUsuario) || contrasena.length() > 50) {
+            mostrarFormulario(request, response, "Usuario o contraseña incorrectos.", nombreUsuario);
+            return;
+        }
 
         Usuario usuario = Taller.autenticar(nombreUsuario, contrasena);
         if (usuario == null) {
@@ -42,7 +51,6 @@ public class LoginServlet extends HttpServlet {
         irAInicio(usuario, request, response);
     }
 
-    // El administrador va a su panel y el mecánico a su tablero
     private void irAInicio(Usuario usuario, HttpServletRequest request, HttpServletResponse response)
             throws IOException {
         if (usuario.isAdministrador()) {
@@ -52,7 +60,6 @@ public class LoginServlet extends HttpServlet {
         }
     }
 
-    // Muestra login.jsp con un posible mensaje de error y la tabla de usuarios de prueba
     private void mostrarFormulario(HttpServletRequest request, HttpServletResponse response, String error,
                                    String usuarioEscrito) throws ServletException, IOException {
         request.setAttribute("error", error);

@@ -2,3 +2,11 @@ target/
 .idea/
 *.iml
 out/
+
+# Datos de acceso a la base de datos (llevan la contraseña)
+src/main/resources/bd.properties
+# Wallet de Oracle (certificados privados)
+Wallet_*/
+*.sso
+*.p12
+*.jks

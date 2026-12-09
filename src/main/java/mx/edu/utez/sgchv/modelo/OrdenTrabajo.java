@@ -2,30 +2,27 @@ package mx.edu.utez.sgchv.modelo;
 
 import java.io.Serializable;
 
-// Orden de trabajo: una visita del vehículo al taller (OT-0001, OT-0002, ...)
 public class OrdenTrabajo implements Serializable {
-
     private String folio;
     private Vehiculo vehiculo;
     private String fallaReportada;
     private HojaIngreso hojaIngreso;
 
-    private String estado;            // "En cola", "En proceso" o "Terminada"
-    private String usuarioMecanico;   // usuario del mecánico que la tomó (por ejemplo "mecanico1")
-    private String nombreMecanico;    // nombre que se muestra (por ejemplo "Mecánico 1")
+    private String estado;
+    private String usuarioMecanico;
+    private String nombreMecanico;
     private String trabajoRealizado;
-    private String fechaInicio;       // cuándo la tomó el mecánico
-    private String fechaTermino;      // cuándo la terminó
+    private String fechaInicio;
+    private String fechaTermino;
 
     public OrdenTrabajo(String folio, Vehiculo vehiculo, String fallaReportada, HojaIngreso hojaIngreso) {
         this.folio = folio;
         this.vehiculo = vehiculo;
         this.fallaReportada = fallaReportada;
         this.hojaIngreso = hojaIngreso;
-        this.estado = "En cola"; // toda orden nueva empieza esperando en la cola
+        this.estado = "En cola";
     }
 
-    // El mecánico toma la orden
     public void iniciar(String usuarioMecanico, String nombreMecanico, String fecha) {
         this.usuarioMecanico = usuarioMecanico;
         this.nombreMecanico = nombreMecanico;
@@ -33,7 +30,6 @@ public class OrdenTrabajo implements Serializable {
         this.estado = "En proceso";
     }
 
-    // El mecánico termina la orden
     public void terminar(String trabajoRealizado, String fecha) {
         this.trabajoRealizado = trabajoRealizado;
         this.fechaTermino = fecha;
@@ -92,7 +88,6 @@ public class OrdenTrabajo implements Serializable {
         return estado.equals("Terminada");
     }
 
-    // Clase CSS que le da color a la etiqueta del estado
     public String getClaseEstado() {
         if (isPendiente()) {
             return "pendiente";

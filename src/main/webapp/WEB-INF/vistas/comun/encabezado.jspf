@@ -33,7 +33,7 @@
             </nav>
             <c:if test="${usuarioSesion.administrador}">
                 <form class="buscador" action="${ctx}/admin/buscar" method="get" role="search">
-                    <input type="search" name="q" placeholder="ID de cliente, placas o folio" aria-label="Buscar expediente">
+                    <input type="search" name="q" required maxlength="60" data-filtro="busqueda" placeholder="ID de cliente, placas o folio" aria-label="Buscar expediente">
                     <button type="submit">Buscar</button>
                 </form>
             </c:if>

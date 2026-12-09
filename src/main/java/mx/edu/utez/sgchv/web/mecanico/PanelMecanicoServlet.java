@@ -10,16 +10,14 @@ import mx.edu.utez.sgchv.servicio.Taller;
 
 import java.io.IOException;
 
-// Tablero del mecánico: su orden actual, la siguiente de la fila, la cola y sus órdenes terminadas
 @WebServlet("/mecanico/inicio")
 public class PanelMecanicoServlet extends HttpServlet {
-
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         Usuario mecanico = (Usuario) request.getSession().getAttribute("usuario");
         request.setAttribute("ordenActual", Taller.ordenEnProcesoDe(mecanico.getUsuario()));
-        request.setAttribute("siguiente", Taller.colaPendientes.verFrente()); // COLA: el primero de la fila
+        request.setAttribute("siguiente", Taller.colaPendientes.verFrente());
         request.setAttribute("cola", Taller.colaPendientes.aArreglo());
         request.setAttribute("terminadas", Taller.ordenesTerminadas(mecanico.getUsuario()));
         request.getRequestDispatcher("/WEB-INF/vistas/mecanico/inicio.jsp").forward(request, response);

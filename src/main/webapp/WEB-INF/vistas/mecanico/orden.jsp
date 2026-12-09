@@ -30,8 +30,9 @@
         <form method="post" action="${ctx}/mecanico/orden" class="formulario">
             <input type="hidden" name="folio" value="${orden.folio}">
             <label class="campo">Trabajo realizado <span class="obligatorio">*</span>
-                <textarea name="trabajoRealizado" required minlength="10" maxlength="2000"
+                <textarea name="trabajoRealizado" required minlength="10" maxlength="2000" data-filtro="texto"
                           placeholder="Describe las reparaciones, las piezas cambiadas y tus recomendaciones.">${fn:escapeXml(trabajoEscrito)}</textarea>
+                <span class="ayuda">Letras, números, espacios y . , ; : ( ) - / ¿ ? ¡ ! % · De 10 a 2000 caracteres.</span>
             </label>
             <div class="acciones">
                 <button class="boton boton-primario boton-grande" type="submit">Marcar como terminada</button>

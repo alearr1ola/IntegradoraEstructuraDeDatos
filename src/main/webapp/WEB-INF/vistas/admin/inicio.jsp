@@ -30,7 +30,7 @@
         <span class="chip-estructura">Búsqueda binaria (ID) y lineal</span>
     </div>
     <form class="buscador-grande" action="${ctx}/admin/buscar" method="get" role="search">
-        <input type="search" name="q" required aria-label="Buscar expediente"
+        <input type="search" name="q" required maxlength="60" data-filtro="busqueda" aria-label="Buscar expediente"
                placeholder="ID de cliente (CLI-0001 o solo 1), placas (PRM-123-A) o folio (OT-0007)">
         <button class="boton boton-azul" type="submit">Buscar</button>
     </form>

@@ -9,10 +9,8 @@ import mx.edu.utez.sgchv.servicio.Taller;
 
 import java.io.IOException;
 
-// Panel de recepción: indicadores, cola de espera, órdenes en proceso y últimos ingresos
 @WebServlet("/admin/inicio")
 public class PanelServlet extends HttpServlet {
-
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {

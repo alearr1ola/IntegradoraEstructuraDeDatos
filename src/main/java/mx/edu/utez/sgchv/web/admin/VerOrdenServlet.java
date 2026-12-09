@@ -10,10 +10,8 @@ import mx.edu.utez.sgchv.servicio.Taller;
 
 import java.io.IOException;
 
-// Detalle de una orden (hoja de ingreso que se puede imprimir)
 @WebServlet("/admin/ordenes/ver")
 public class VerOrdenServlet extends HttpServlet {
-
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {

@@ -2,9 +2,7 @@ package mx.edu.utez.sgchv.modelo;
 
 import java.io.Serializable;
 
-// Usuario que inicia sesión. El rol es "ADMIN" (recepción y gerente) o "MECANICO"
 public class Usuario implements Serializable {
-
     private String usuario;
     private String contrasena;
     private String nombre;
@@ -39,12 +37,10 @@ public class Usuario implements Serializable {
         return rol;
     }
 
-    // En las páginas se usa como ${usuario.administrador}
     public boolean isAdministrador() {
         return rol.equals("ADMIN");
     }
 
-    // En las páginas se usa como ${usuario.mecanico}
     public boolean isMecanico() {
         return rol.equals("MECANICO");
     }

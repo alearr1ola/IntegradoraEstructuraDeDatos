@@ -37,10 +37,11 @@
 
         <form method="post" action="${ctx}/login" class="formulario">
             <label class="campo">Usuario
-                <input name="usuario" value="${fn:escapeXml(usuarioEscrito)}" required autofocus autocomplete="username">
+                <input name="usuario" value="${fn:escapeXml(usuarioEscrito)}" required maxlength="30" data-filtro="usuario"
+                       autofocus autocomplete="username">
             </label>
             <label class="campo">Contraseña
-                <input type="password" name="contrasena" required autocomplete="current-password">
+                <input type="password" name="contrasena" required maxlength="50" autocomplete="current-password">
             </label>
             <button class="boton boton-primario boton-grande boton-bloque" type="submit">Entrar</button>
         </form>
@@ -62,5 +63,6 @@
         </details>
     </section>
 </main>
+<script src="${ctx}/js/validaciones.js"></script>
 </body>
 </html>

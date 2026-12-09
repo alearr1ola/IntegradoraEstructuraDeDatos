@@ -2,19 +2,12 @@ package mx.edu.utez.sgchv.servicio;
 
 import mx.edu.utez.sgchv.modelo.Cliente;
 
-// Algoritmos que pide la rúbrica: ordenamiento MERGE SORT y BÚSQUEDA BINARIA
 public class Algoritmos {
-
-    // ===================== MERGE SORT =====================
-    // Ordena los clientes por nombre de la A a la Z.
-    // Idea: partir el arreglo a la mitad, ordenar cada mitad y luego juntarlas (mezclarlas) en orden.
     public static void mergeSort(Cliente[] arreglo) {
-        // Si tiene 0 o 1 elemento ya está ordenado (aquí se detiene la recursividad)
         if (arreglo.length <= 1) {
             return;
         }
 
-        // 1. PARTIR: se copia cada mitad en un arreglo nuevo
         int mitad = arreglo.length / 2;
         Cliente[] izquierda = new Cliente[mitad];
         Cliente[] derecha = new Cliente[arreglo.length - mitad];
@@ -25,21 +18,17 @@ public class Algoritmos {
             derecha[i - mitad] = arreglo[i];
         }
 
-        // 2. ORDENAR cada mitad (el método se llama a sí mismo: recursividad)
         mergeSort(izquierda);
         mergeSort(derecha);
 
-        // 3. MEZCLAR las dos mitades ya ordenadas
         mezclar(arreglo, izquierda, derecha);
     }
 
-    // Junta dos arreglos ordenados en uno solo: en cada paso copia el nombre que va primero
     private static void mezclar(Cliente[] arreglo, Cliente[] izquierda, Cliente[] derecha) {
-        int i = 0; // posición en izquierda
-        int j = 0; // posición en derecha
-        int k = 0; // posición en el arreglo final
+        int i = 0;
+        int j = 0;
+        int k = 0;
 
-        // Mientras las dos mitades tengan elementos, se copia el que va primero alfabéticamente
         while (i < izquierda.length && j < derecha.length) {
             String nombreIzquierda = quitarAcentos(izquierda[i].getNombreCompleto());
             String nombreDerecha = quitarAcentos(derecha[j].getNombreCompleto());
@@ -53,7 +42,6 @@ public class Algoritmos {
             k++;
         }
 
-        // Lo que sobró de una de las dos mitades ya está ordenado: se copia al final
         while (i < izquierda.length) {
             arreglo[k] = izquierda[i];
             i++;
@@ -66,30 +54,25 @@ public class Algoritmos {
         }
     }
 
-    // ===================== BÚSQUEDA BINARIA =====================
-    // Busca un cliente por su ID en un arreglo ORDENADO por ID.
-    // Idea: revisar el de en medio; si no es, descartar la mitad donde no puede estar y repetir.
     public static Cliente busquedaBinaria(Cliente[] arreglo, String id) {
         int inicio = 0;
         int fin = arreglo.length - 1;
 
         while (inicio <= fin) {
             int mitad = (inicio + fin) / 2;
-            // compareTo regresa 0 si son iguales, un número negativo si el de en medio es menor y positivo si es mayor
             int comparacion = arreglo[mitad].getId().compareTo(id);
 
             if (comparacion == 0) {
-                return arreglo[mitad]; // ¡lo encontramos!
+                return arreglo[mitad];
             } else if (comparacion < 0) {
-                inicio = mitad + 1;    // el de en medio es menor: el buscado está en la mitad derecha
+                inicio = mitad + 1;
             } else {
-                fin = mitad - 1;       // el de en medio es mayor: el buscado está en la mitad izquierda
+                fin = mitad - 1;
             }
         }
-        return null; // ya no quedan elementos: no está
+        return null;
     }
 
-    // Pasa a minúsculas y quita los acentos, para comparar nombres: "Ángel" -> "angel"
     public static String quitarAcentos(String texto) {
         return texto.toLowerCase()
                 .replace("á", "a").replace("é", "e").replace("í", "i")

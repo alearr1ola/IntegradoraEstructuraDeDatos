@@ -1,0 +1,16 @@
+# =====================================================================
+#  Datos de conexión a la base de datos (Oracle Autonomous Database)
+#  1. Copia este archivo como "bd.properties" en esta misma carpeta.
+#  2. Escribe tu usuario y contraseña de la base de datos.
+#  bd.properties NO se sube a GitHub (está en .gitignore) porque lleva la contraseña.
+# =====================================================================
+
+# Carpeta donde descomprimiste el wallet (usa / en lugar de \)
+bd.wallet=C:/Users/TU_USUARIO/Desktop/Wallet_GJCCUY3VGOQ7GKOJ
+
+# Servicio de tnsnames.ora (_tp es el recomendado para aplicaciones con muchas operaciones cortas)
+bd.servicio=gjccuy3vgoq7gkoj_tp
+
+# Usuario y contraseña de la base de datos (por ejemplo ADMIN y la contraseña que pusiste al crearla)
+bd.usuario=ADMIN
+bd.contrasena=ESCRIBE_AQUI_TU_CONTRASENA

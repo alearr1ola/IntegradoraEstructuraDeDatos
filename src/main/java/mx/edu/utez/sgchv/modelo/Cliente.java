@@ -4,17 +4,15 @@ import mx.edu.utez.sgchv.estructuras.ListaEnlazada;
 
 import java.io.Serializable;
 
-// Cliente del taller. Su garaje virtual es una LISTA ENLAZADA de vehículos.
 public class Cliente implements Serializable {
-
-    private String id;                 // CLI-0001, CLI-0002, ...
+    private String id;
     private String nombreCompleto;
     private String direccion;
     private String codigoPostal;
     private String telefonoCelular;
     private String telefonoEmergencia;
-    private String fechaRegistro;      // por ejemplo "20/11/2026"
-    private ListaEnlazada<Vehiculo> vehiculos = new ListaEnlazada<>(); // garaje virtual
+    private String fechaRegistro;
+    private ListaEnlazada<Vehiculo> vehiculos = new ListaEnlazada<>();
 
     public Cliente(String id, String nombreCompleto, String direccion, String codigoPostal,
                    String telefonoCelular, String telefonoEmergencia, String fechaRegistro) {
@@ -79,7 +77,6 @@ public class Cliente implements Serializable {
         return vehiculos;
     }
 
-    // Cuántos vehículos tiene en su garaje
     public int getCantidadVehiculos() {
         return vehiculos.tamanio();
     }

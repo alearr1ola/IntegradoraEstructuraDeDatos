@@ -4,9 +4,7 @@ import mx.edu.utez.sgchv.estructuras.Pila;
 
 import java.io.Serializable;
 
-// Vehículo con sus datos técnicos. Su historial de visitas es una PILA de órdenes de trabajo.
 public class Vehiculo implements Serializable {
-
     private String placas;
     private String vin;
     private String marca;
@@ -15,8 +13,8 @@ public class Vehiculo implements Serializable {
     private String transmision;
     private String color;
     private String tipoMotor;
-    private String idCliente;                                  // ID del dueño
-    private Pila<OrdenTrabajo> historial = new Pila<>();       // tope = visita más reciente
+    private String idCliente;
+    private Pila<OrdenTrabajo> historial = new Pila<>();
 
     public Vehiculo(String placas, String vin, String marca, String modelo, int anio,
                     String transmision, String color, String tipoMotor, String idCliente) {
@@ -71,22 +69,18 @@ public class Vehiculo implements Serializable {
         return historial;
     }
 
-    // Texto corto, por ejemplo "Nissan Versa 2019"
     public String getDescripcion() {
         return marca + " " + modelo + " " + anio;
     }
 
-    // Cuántas veces ha venido al taller
     public int getCantidadVisitas() {
         return historial.tamanio();
     }
 
-    // Última visita: la que está en el tope de la pila
     public OrdenTrabajo getUltimaOrden() {
         return historial.verTope();
     }
 
-    // El auto sigue en el taller si su última visita no ha terminado
     public boolean isEnTaller() {
         OrdenTrabajo ultima = historial.verTope();
         return ultima != null && !ultima.isTerminada();

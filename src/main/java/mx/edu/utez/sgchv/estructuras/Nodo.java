@@ -2,11 +2,9 @@ package mx.edu.utez.sgchv.estructuras;
 
 import java.io.Serializable;
 
-// Nodo: una "cajita" que guarda un dato y apunta al siguiente nodo
 public class Nodo<T> implements Serializable {
-
-    private T dato;            // información que guarda
-    private Nodo<T> siguiente; // el nodo que sigue (null si es el último)
+    private T dato;
+    private Nodo<T> siguiente;
 
     public Nodo(T dato) {
         this.dato = dato;
